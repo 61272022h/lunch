@@ -58,12 +58,22 @@
         .bar-transition {
             transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        @keyframes popIn {
+            0% { transform: translateY(10px) scale(0.96); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-12 flex flex-col select-none" id="body-bg">
 
+    <!-- 全域提示訊息 Toast 容器（取代 alert） -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col space-y-2 pointer-events-none"></div>
+
     <!-- 頂部標題列 (Banner) -->
-    <header class="bg-brandOrange border-b-4 border-cardBorder px-4 py-4 sticky top-0 z-50 shadow-md">
+    <header class="bg-brandOrange border-b-4 border-cardBorder px-4 py-4 sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
             <div class="flex items-center space-x-3">
                 <span class="text-3xl">🍱</span>
@@ -75,8 +85,9 @@
                 </div>
             </div>
             
-            <div class="flex items-center space-x-2">
-                <span id="site-exhibition-display" class="bg-yellow-300 text-cardBorder font-black px-4 py-2 rounded-xl text-xs flex items-center space-x-1 border-2 border-cardBorder shadow-sm">
+            <!-- 右側展區標籤 -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <span id="site-exhibition-display" class="bg-yellow-300 text-cardBorder font-black px-3.5 py-2 rounded-xl text-xs flex items-center space-x-1 border-2 border-cardBorder shadow-xs">
                     <span>🎒</span>
                     <span>第一展區：午餐時光機 · 互動破冰</span>
                 </span>
@@ -87,9 +98,11 @@
     <!-- 主要內容區 -->
     <main class="max-w-7xl mx-auto w-full px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
 
-        <!-- 左側：動態長條圖總表 (即時排行榜，可折疊) -->
-        <section class="lg:col-span-5 flex flex-col space-y-4">
-            <div class="bg-white comic-border p-5 sticky top-24 z-20">
+        <!-- 左側：動態長條圖總表 -->
+        <section class="lg:col-span-5 flex flex-col space-y-5">
+            
+            <!-- 即時投票總表 -->
+            <div class="bg-white comic-border p-5 sticky top-24 z-20 text-[#2C3E50]">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-dashed border-gray-200">
                     <div class="flex items-center space-x-2">
                         <span class="text-xl">📊</span>
@@ -98,33 +111,34 @@
                             總票數: 0 票
                         </span>
                     </div>
-                    <!-- 折疊/展開切換按鈕 -->
-                    <button onclick="toggleChartVisibility()" id="toggle-chart-btn" title="切換收合" class="comic-button bg-white text-cardBorder px-3 py-1.5 rounded-xl text-xs font-black flex items-center space-x-1">
+                    <button type="button" onclick="toggleChartVisibility()" id="toggle-chart-btn" title="切換收合" class="comic-button bg-white text-cardBorder px-3 py-1 rounded-xl text-xs font-black flex items-center space-x-1">
                         <span id="toggle-text">收合</span>
                         <i id="toggle-icon" class="fa-solid fa-chevron-up"></i>
                     </button>
                 </div>
 
-                <!-- 可收合區塊 -->
-                <div id="chart-content" class="transition-all duration-300 overflow-hidden max-h-[70vh] overflow-y-auto pr-1">
-                    <!-- 自訂動態長條圖列表 -->
+                <div id="chart-content" class="transition-all duration-300 overflow-hidden max-h-[65vh] overflow-y-auto pr-1">
                     <div id="chart-list" class="space-y-4"></div>
 
-                    <div class="mt-6 pt-4 border-t-2 border-dashed border-gray-200 text-xs text-gray-400 text-center flex justify-between items-center font-bold">
-                        <span><i class="fa-solid fa-rotate text-brandOrange"></i> 即時連線同步中</span>
-                        <button onclick="openAdminModal()" class="comic-button bg-white text-cardBorder hover:bg-gray-100 px-3 py-1.5 rounded-xl text-xs flex items-center space-x-1">
+                    <div class="mt-5 pt-3 border-t-2 border-dashed border-gray-200 text-xs text-gray-500 flex justify-between items-center font-bold">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span>即時連線同步中</span>
+                        </span>
+                        <button type="button" onclick="openAdminModal()" class="comic-button bg-white text-cardBorder hover:bg-gray-100 px-3 py-1.5 rounded-xl text-xs flex items-center space-x-1">
                             <i class="fa-solid fa-lock text-amber-600"></i>
                             <span>管理者後台</span>
                         </button>
                     </div>
                 </div>
             </div>
+
         </section>
 
         <!-- 右側：食物卡片投票區與許願牆 -->
         <section class="lg:col-span-7 flex flex-col space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="text-xs font-bold text-gray-600 bg-white px-3 py-2 rounded-xl border-2 border-cardBorder shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-gray-700 bg-white px-3 py-2 rounded-xl border-2 border-cardBorder shadow-xs">
                     👉 點擊下方按鈕投下痛苦一票 (+1)：
                 </div>
                 <span class="bg-yellow-300 text-cardBorder text-xs font-black px-3 py-2 rounded-xl border-2 border-cardBorder shadow-xs">
@@ -136,7 +150,7 @@
             <div id="food-cards-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
             <!-- 觀眾惡夢白板 / 許願留言專區 -->
-            <div class="bg-white comic-border p-5 relative mt-4">
+            <div class="bg-white comic-border p-5 relative mt-4 text-[#2C3E50]">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b-2 border-dashed border-gray-200">
                     <h3 class="font-black text-cardBorder text-base flex items-center space-x-2">
                         <span>📌</span>
@@ -152,7 +166,7 @@
                         <input type="text" id="wish-author" placeholder="你的暱稱（選填）" class="col-span-1 text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold">
                     </div>
                     <textarea id="wish-food-desc" rows="2" placeholder="寫下這道菜當年帶給你的痛苦回憶..." class="w-full text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold resize-none"></textarea>
-                    <button onclick="submitWishItem()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
+                    <button type="button" onclick="submitWishItem()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>釘上惡夢白板</span>
                     </button>
@@ -165,10 +179,12 @@
 
     </main>
 
-    <!-- 管理者密碼驗證 / 後台控制 Modal -->
+    <!-- ==========================================
+         Modal: 管理者密碼驗證 / 後台控制面板
+         ========================================== -->
     <div id="admin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 comic-border relative my-8">
-            <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-cardBorder hover:text-red-500 text-xl font-black">×</button>
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 comic-border relative my-8 text-[#2C3E50]">
+            <button type="button" onclick="closeAdminModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-red-100 text-cardBorder hover:text-red-600 text-lg font-black flex items-center justify-center border-2 border-cardBorder">×</button>
             
             <!-- 階段 1: 密碼輸入 -->
             <div id="admin-auth-step">
@@ -177,12 +193,12 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <h3 class="text-xl font-black text-cardBorder">展場管理者登入</h3>
-                    <p class="text-xs text-gray-500 mt-1">請輸入展場控制密碼（預設密碼：<code class="bg-gray-100 px-1 py-0.5 rounded text-brandOrange font-bold">admin</code>）</p>
+                    <p class="text-xs text-gray-500 mt-1">請輸入展場控制密碼（預設密碼：<code class="bg-gray-100 px-1.5 py-0.5 rounded text-brandOrange font-bold">admin</code>）</p>
                 </div>
                 <div class="space-y-4">
-                    <input type="password" id="admin-pass-input" placeholder="請輸入後台密碼" class="w-full px-4 py-3 border-2 border-cardBorder rounded-xl focus:outline-none text-center text-lg tracking-widest font-bold">
+                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="請輸入後台密碼" class="w-full px-4 py-3 border-2 border-cardBorder rounded-xl focus:outline-none text-center text-lg tracking-widest font-bold">
                     <p id="auth-error-msg" class="text-xs text-red-500 text-center font-bold hidden">⚠️ 密碼錯誤，請再試一次！</p>
-                    <button onclick="verifyAdminPassword()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-3 rounded-xl comic-button text-sm">
+                    <button type="button" onclick="verifyAdminPassword()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-3 rounded-xl comic-button text-sm">
                         驗證登入
                     </button>
                 </div>
@@ -190,7 +206,7 @@
 
             <!-- 階段 2: 後台控制面板 -->
             <div id="admin-panel-step" class="hidden">
-                <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-dashed border-gray-200">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-dashed border-gray-200 pr-8">
                     <h3 class="text-lg font-black text-cardBorder flex items-center space-x-2">
                         <span>🎛️</span>
                         <span>後台數據與菜色管理</span>
@@ -200,61 +216,74 @@
 
                 <!-- 頁籤切換 -->
                 <div class="flex border-b-2 border-cardBorder mb-4 space-x-1">
-                    <button id="tab-manage-btn" onclick="switchAdminTab('manage')" class="flex-1 py-2 font-black text-xs md:text-sm bg-yellow-300 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl">
-                        菜色管理
+                    <button type="button" id="tab-manage-btn" onclick="switchAdminTab('manage')" class="flex-1 py-2 font-black text-xs bg-yellow-300 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl">
+                        菜色與圖片管理
                     </button>
-                    <button id="tab-layout-btn" onclick="switchAdminTab('layout')" class="flex-1 py-2 font-black text-xs md:text-sm bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
+                    <button type="button" id="tab-layout-btn" onclick="switchAdminTab('layout')" class="flex-1 py-2 font-black text-xs bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
                         外觀與文案
                     </button>
-                    <button id="tab-votes-btn" onclick="switchAdminTab('votes')" class="flex-1 py-2 font-black text-xs md:text-sm bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
+                    <button type="button" id="tab-votes-btn" onclick="switchAdminTab('votes')" class="flex-1 py-2 font-black text-xs bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
                         票數微調
                     </button>
-                    <button id="tab-wishes-btn" onclick="switchAdminTab('wishes')" class="flex-1 py-2 font-black text-xs md:text-sm bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
+                    <button type="button" id="tab-wishes-btn" onclick="switchAdminTab('wishes')" class="flex-1 py-2 font-black text-xs bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70">
                         白板許願
                     </button>
                 </div>
 
-                <!-- 分頁 1: 菜色管理 -->
-                <div id="admin-tab-manage" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+                <!-- 分頁 1: 菜色與圖片管理（支援新增與隨時修改既有圖片/內容） -->
+                <div id="admin-tab-manage" class="space-y-4 max-h-[58vh] overflow-y-auto pr-1">
+                    <!-- 新增菜色表單 -->
                     <div class="bg-yellow-50 comic-border p-4">
-                        <h4 class="font-black text-cardBorder text-sm mb-3">🍳 新增菜色項目</h4>
+                        <h4 class="font-black text-cardBorder text-sm mb-3 flex items-center gap-1.5">
+                            <span>🍳</span>
+                            <span>新增菜色項目</span>
+                        </h4>
                         <div class="space-y-3 text-xs">
                             <div class="grid grid-cols-3 gap-2">
-                                <input type="text" id="new-food-name" placeholder="菜色名稱" class="col-span-2 p-2 border-2 border-cardBorder rounded-xl outline-none font-bold bg-white">
+                                <input type="text" id="new-food-name" placeholder="菜色名稱（必填）" class="col-span-2 p-2 border-2 border-cardBorder rounded-xl outline-none font-bold bg-white">
                                 <div class="flex items-center gap-1 bg-white p-1 border-2 border-cardBorder rounded-xl">
-                                    <label class="text-gray-500 text-[10px] font-bold">色:</label>
+                                    <label class="text-gray-500 text-[10px] font-bold">代表色:</label>
                                     <input type="color" id="new-food-color" value="#FF7A00" class="w-full h-6 cursor-pointer border-0 bg-transparent">
                                 </div>
                             </div>
-                            <input type="text" id="new-food-desc" placeholder="菜色描述" class="w-full p-2 border-2 border-cardBorder rounded-xl outline-none font-bold bg-white">
+                            <input type="text" id="new-food-desc" placeholder="菜色痛苦描述（選填）" class="w-full p-2 border-2 border-cardBorder rounded-xl outline-none font-bold bg-white">
                             
-                            <div class="space-y-1.5">
-                                <label class="block text-cardBorder font-black">圖片設置：</label>
-                                <div class="flex gap-2 items-center">
-                                    <label class="cursor-pointer bg-white border-2 border-cardBorder hover:bg-gray-100 text-cardBorder px-3 py-1.5 rounded-xl text-xs flex items-center space-x-1 font-black shadow-xs">
+                            <div class="space-y-2 bg-white p-2.5 rounded-xl border-2 border-cardBorder">
+                                <label class="block text-cardBorder font-black">圖片設置（新增後仍可隨時修改）：</label>
+                                <div class="flex flex-wrap gap-2 items-center">
+                                    <label class="cursor-pointer bg-yellow-200 border-2 border-cardBorder hover:bg-yellow-300 text-cardBorder px-3 py-1.5 rounded-xl text-xs flex items-center space-x-1 font-black">
                                         <i class="fa-solid fa-upload text-brandOrange"></i>
-                                        <span>選擇檔案</span>
+                                        <span>上傳本機圖片</span>
                                         <input type="file" id="new-food-file" accept="image/*" class="hidden" onchange="handleNewImageSelect(event)">
                                     </label>
-                                    <span id="new-file-name" class="text-gray-400 text-[10px] truncate max-w-[150px] font-bold">未選擇檔案</span>
+                                    <span id="new-file-name" class="text-gray-500 text-[11px] truncate max-w-[160px] font-bold">未選擇檔案</span>
+                                    <button type="button" id="clear-new-img-btn" onclick="clearNewSelectedImage()" class="hidden text-red-500 text-[11px] font-black underline">清除</button>
                                 </div>
-                                <input type="text" id="new-food-url" placeholder="或輸入圖片網址 https://..." class="w-full p-2 border-2 border-cardBorder rounded-xl outline-none font-bold bg-white">
+                                <!-- 即時圖片預覽 -->
+                                <div id="new-img-preview-box" class="hidden mt-1">
+                                    <img id="new-img-preview" src="" alt="預覽圖" class="h-20 w-32 object-cover rounded-lg border-2 border-cardBorder">
+                                </div>
+                                <input type="text" id="new-food-url" oninput="handleNewUrlInput(this.value)" placeholder="或貼上圖片網址 https://..." class="w-full p-2 border-2 border-gray-300 focus:border-cardBorder rounded-xl outline-none font-bold bg-gray-50">
                             </div>
 
-                            <button onclick="addNewFoodItem()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2 rounded-xl comic-button text-xs">
+                            <button type="button" onclick="addNewFoodItem()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs">
                                 確認新增菜色
                             </button>
                         </div>
                     </div>
 
+                    <!-- 既有菜色清單（支援即時編輯修改圖片、名稱、描述與刪除） -->
                     <div>
-                        <h4 class="font-black text-cardBorder text-xs mb-2">既有菜色清單 (共 <span id="food-count-badge">0</span> 項)</h4>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-black text-cardBorder text-xs">既有菜色清單 (共 <span id="food-count-badge">0</span> 項)</h4>
+                            <span class="text-[11px] text-brandOrange font-black">點擊「編輯 / 換圖」可隨時修改</span>
+                        </div>
                         <div id="admin-manage-list" class="space-y-3"></div>
                     </div>
                 </div>
 
                 <!-- 分頁 2: 外觀背景顏色與版面文字自訂 -->
-                <div id="admin-tab-layout" class="hidden space-y-4 max-h-[60vh] overflow-y-auto pr-1 text-xs font-bold">
+                <div id="admin-tab-layout" class="hidden space-y-4 max-h-[58vh] overflow-y-auto pr-1 text-xs font-bold">
                     <div class="bg-yellow-50 comic-border p-4 space-y-3">
                         <h4 class="font-black text-cardBorder text-sm mb-2">🎨 背景與配色設定</h4>
                         <div>
@@ -263,7 +292,7 @@
                                 <option value="notebook">經典筆記本藍格線 (#F0F6FC)</option>
                                 <option value="warm">溫馨米白紙張 (#FFFDF9)</option>
                                 <option value="mint">清爽薄荷綠 (#F0FDF4)</option>
-                                <option value="dark">質感深色夜間 (#1E293B)</option>
+                                <option value="dark">質感深色夜間 (#0F172A)</option>
                             </select>
                         </div>
                     </div>
@@ -281,36 +310,37 @@
                             </div>
                             <div>
                                 <label class="block text-gray-700 mb-1">展區標籤文字：</label>
-                                <input type="text" id="setting-exhibition" class="w-full p-2.5 border-2 border-cardBorder rounded-xl bg-white font-bold" placeholder="第一展區：午餐時光機 · 互動破冰">
+                                <input type="text" id="setting-exhibition" class="w-full p-2.5 border-2 border-cardBorder rounded-xl bg-white font-bold" placeholder="🎒 第一展區：午餐時光機 · 互動破冰">
                             </div>
                         </div>
-                        <button onclick="saveLayoutSettings()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs mt-2">
+                        <button type="button" onclick="saveLayoutSettings()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs mt-2">
                             儲存外觀與文案設定
                         </button>
                     </div>
                 </div>
 
                 <!-- 分頁 3: 票數微調 -->
-                <div id="admin-tab-votes" class="hidden space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                <div id="admin-tab-votes" class="hidden space-y-3 max-h-[58vh] overflow-y-auto pr-1">
                     <div id="admin-food-list" class="space-y-2"></div>
                 </div>
 
                 <!-- 分頁 4: 白板許願審核 -->
-                <div id="admin-tab-wishes" class="hidden space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+                <div id="admin-tab-wishes" class="hidden space-y-3 max-h-[58vh] overflow-y-auto pr-1">
                     <p class="text-xs text-gray-500 font-bold mb-2">一鍵將觀眾留言升格為正式投票菜色！</p>
                     <div id="admin-wish-list" class="space-y-2"></div>
                 </div>
 
+                <!-- 底部全域控制按鈕 -->
                 <div class="space-y-2 border-t-2 border-dashed border-gray-200 pt-4 mt-4">
                     <div class="flex gap-2">
-                        <button onclick="resetAllVotesConfirm()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-black py-2 rounded-xl comic-button text-xs">
+                        <button type="button" onclick="resetAllVotesConfirm()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-black py-2 rounded-xl comic-button text-xs">
                             票數歸零
                         </button>
-                        <button onclick="restoreInitialFoodsConfirm()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-black py-2 rounded-xl comic-button text-xs">
+                        <button type="button" onclick="restoreInitialFoodsConfirm()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-black py-2 rounded-xl comic-button text-xs">
                             重置預設菜色
                         </button>
                     </div>
-                    <button onclick="exportCSV()" class="w-full bg-yellow-300 hover:bg-yellow-400 text-cardBorder font-black py-2 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
+                    <button type="button" onclick="exportCSV()" class="w-full bg-yellow-300 hover:bg-yellow-400 text-cardBorder font-black py-2 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
                         <i class="fa-solid fa-file-csv"></i>
                         <span>匯出數據報表 (CSV)</span>
                     </button>
@@ -319,13 +349,16 @@
         </div>
     </div>
 
-    <!-- JavaScript 邏輯 -->
+    <!-- JavaScript 完整邏輯 -->
     <script>
+        // ==========================================
+        // 1. 預設資料與狀態管理
+        // ==========================================
         const defaultFoods = [
-            { id: 'peas', name: '三色豆', desc: '紅蘿蔔、青豆、玉米，永遠的三色惡夢', color: '#10B981', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80', votes: 1 },
-            { id: 'curry', name: '螢光咖哩', desc: '神秘黃色勾芡，永遠撈不到肉塊', color: '#F59E0B', img: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=400&q=80', votes: 1 },
-            { id: 'seaweed', name: '電話線 (海帶結)', desc: '軟爛海帶結，咬不斷又充滿神秘感', color: '#3B82F6', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400&q=80', votes: 1 },
-            { id: 'bitter-gourd', name: '苦瓜炒蛋', desc: '大人說退火，小孩吃到流眼淚的苦味', color: '#8B5CF6', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80', votes: 0 }
+            { id: 'peas', name: '三色豆', desc: '紅蘿蔔、青豆、玉米，永遠的三色惡夢', color: '#10B981', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80', votes: 12 },
+            { id: 'curry', name: '螢光咖哩', desc: '神秘黃色勾芡，永遠撈不到肉塊', color: '#F59E0B', img: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=400&q=80', votes: 9 },
+            { id: 'seaweed', name: '電話線 (海帶結)', desc: '軟爛海帶結，咬不斷又充滿神秘感', color: '#3B82F6', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400&q=80', votes: 7 },
+            { id: 'bitter-gourd', name: '苦瓜炒蛋', desc: '大人說退火，小孩吃到流眼淚的苦味', color: '#8B5CF6', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80', votes: 5 }
         ];
 
         let foodsData = [];
@@ -339,38 +372,127 @@
 
         let isChartVisible = true;
         let tempUploadedBase64 = '';
+        let editingFoodId = null; // 追蹤目前正在編輯的菜色 ID
+
+        // 雙視窗即時同步通道 (BroadcastChannel + storage 事件)
+        const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('lunch_exhibition_sync') : null;
+        if (syncChannel) {
+            syncChannel.onmessage = (event) => {
+                if (event.data && event.data.type === 'SYNC_UPDATE') {
+                    loadFromStorageOnly();
+                    renderAll();
+                }
+            };
+        }
+        window.addEventListener('storage', () => {
+            loadFromStorageOnly();
+            renderAll();
+        });
+
+        // ==========================================
+        // 2. 訊息提示 Toast（完全取代 alert）
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-yellow-300 text-[#2C3E50]',
+                info: 'bg-white text-[#2C3E50]',
+                error: 'bg-red-500 text-white'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.success} comic-border px-4 py-2.5 text-xs font-black flex items-center space-x-2 animate-pop shadow-lg pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. 資料讀寫與初始化
+        // ==========================================
+        function loadFromStorageOnly() {
+            try {
+                const saved = localStorage.getItem('lunch_exhibition_votes');
+                foodsData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultFoods));
+
+                const savedWishes = localStorage.getItem('lunch_exhibition_wishes');
+                wishBoardData = savedWishes ? JSON.parse(savedWishes) : [
+                    { id: 'w1', name: '螢光紅醬義大利麵', author: '小明', desc: '甜甜鹹鹹紅紅的神秘醬汁', likes: 3 }
+                ];
+
+                const savedSettings = localStorage.getItem('lunch_exhibition_settings');
+                if (savedSettings) {
+                    siteSettings = JSON.parse(savedSettings);
+                }
+            } catch (e) {
+                console.error('讀取儲存資料失敗:', e);
+            }
+        }
 
         function initData() {
-            const saved = localStorage.getItem('lunch_exhibition_votes');
-            foodsData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultFoods));
-
-            const savedWishes = localStorage.getItem('lunch_exhibition_wishes');
-            wishBoardData = savedWishes ? JSON.parse(savedWishes) : [
-                { id: 'w1', name: '螢光紅醬義大利麵', author: '小明', desc: '甜甜鹹鹹紅紅的神秘醬汁', likes: 3 }
-            ];
-
-            const savedSettings = localStorage.getItem('lunch_exhibition_settings');
-            if (savedSettings) {
-                try { siteSettings = JSON.parse(savedSettings); } catch(e) {}
-            }
-
+            loadFromStorageOnly();
             applySettings();
             renderAll();
         }
 
-        function saveData() {
-            localStorage.setItem('lunch_exhibition_votes', JSON.stringify(foodsData));
-            localStorage.setItem('lunch_exhibition_wishes', JSON.stringify(wishBoardData));
-            localStorage.setItem('lunch_exhibition_settings', JSON.stringify(siteSettings));
+        function saveData(broadcast = true) {
+            try {
+                localStorage.setItem('lunch_exhibition_votes', JSON.stringify(foodsData));
+                localStorage.setItem('lunch_exhibition_wishes', JSON.stringify(wishBoardData));
+                localStorage.setItem('lunch_exhibition_settings', JSON.stringify(siteSettings));
+                if (broadcast && syncChannel) {
+                    syncChannel.postMessage({ type: 'SYNC_UPDATE' });
+                }
+            } catch (e) {
+                console.error('儲存資料失敗（可能是圖片檔案過大）:', e);
+                showToast('⚠️ 儲存空間不足，請改用較小圖片或網址！', 'error');
+            }
         }
 
-        function applySettings() {
-            // 套用文案
-            document.getElementById('site-title-display').innerHTML = `${siteSettings.title} <span class="text-xs bg-white text-cardBorder px-2 py-0.5 rounded-full border border-cardBorder">KITCHEN RUSH!</span>`;
-            document.getElementById('site-subtitle-display').textContent = siteSettings.subtitle;
-            document.getElementById('site-exhibition-display').innerHTML = `<span>${siteSettings.exhibition.split(' ')[0]}</span><span>${siteSettings.exhibition.split(' ').slice(1).join(' ')}</span>`;
+        // 圖片壓縮工具（避免上傳大圖超出 localStorage 5MB 上限導致無反應）
+        function compressImageFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 480;
+                    const scaleSize = img.width > MAX_WIDTH ? (MAX_WIDTH / img.width) : 1;
+                    canvas.width = img.width * scaleSize;
+                    canvas.height = img.height * scaleSize;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    callback(compressedDataUrl);
+                };
+                img.onerror = function() {
+                    callback(e.target.result);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
 
-            // 套用背景風格
+        // ==========================================
+        // 4. 外觀設定與版面文案套用
+        // ==========================================
+        function applySettings() {
+            document.getElementById('site-title-display').innerHTML = `${escapeHtml(siteSettings.title)} <span class="text-xs bg-white text-cardBorder px-2 py-0.5 rounded-full border border-cardBorder">KITCHEN RUSH!</span>`;
+            document.getElementById('site-subtitle-display').textContent = siteSettings.subtitle;
+
+            const parts = siteSettings.exhibition.trim().split(' ');
+            const iconPart = parts.length > 1 ? parts[0] : '🎒';
+            const textPart = parts.length > 1 ? parts.slice(1).join(' ') : siteSettings.exhibition;
+            document.getElementById('site-exhibition-display').innerHTML = `<span>${escapeHtml(iconPart)}</span><span>${escapeHtml(textPart)}</span>`;
+
             const bodyEl = document.getElementById('body-bg');
             if (siteSettings.bgStyle === 'notebook') {
                 bodyEl.style.backgroundColor = '#F0F6FC';
@@ -399,9 +521,12 @@
 
             saveData();
             applySettings();
-            alert("✅ 外觀背景與版面文案已成功更新！");
+            showToast('✅ 外觀背景與版面文案已更新！');
         }
 
+        // ==========================================
+        // 5. 投票與主畫面渲染
+        // ==========================================
         function toggleChartVisibility() {
             isChartVisible = !isChartVisible;
             const contentEl = document.getElementById('chart-content');
@@ -425,11 +550,12 @@
 
         function vote(id) {
             const food = foodsData.find(f => f.id === id);
-            if (food) {
-                food.votes += 1;
-                saveData();
-                renderAll();
-            }
+            if (!food) return;
+
+            food.votes += 1;
+            saveData();
+            renderAll();
+            showToast(`😭 已投給「${food.name}」+1 票！`);
         }
 
         function renderAll() {
@@ -441,19 +567,19 @@
             cardsContainer.innerHTML = foodsData.map(item => `
                 <div id="card-${item.id}" class="bg-white comic-border p-4 flex flex-col justify-between text-[#2C3E50]">
                     <div>
-                        <div class="relative overflow-hidden rounded-xl border-2 border-cardBorder mb-3 h-32 bg-gray-100">
-                            <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x250/f59e0b/2c3e50?text=${encodeURIComponent(item.name)}'">
-                            <span class="absolute top-2 right-2 bg-yellow-300 text-cardBorder font-black text-xs px-2 py-0.5 rounded-lg border-2 border-cardBorder shadow-xs">
+                        <div class="relative overflow-hidden rounded-xl border-2 border-cardBorder mb-3 h-36 bg-gray-100">
+                            <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x250/f59e0b/2c3e50?text=${encodeURIComponent(item.name)}'">
+                            <span class="absolute top-2 right-2 bg-yellow-300 text-cardBorder font-black text-xs px-2.5 py-0.5 rounded-lg border-2 border-cardBorder shadow-xs">
                                 ${item.votes} 票
                             </span>
                         </div>
                         <h3 class="font-black text-cardBorder text-base mb-1 flex items-center space-x-1.5">
-                            <span class="w-3 h-3 rounded-full border border-cardBorder inline-block" style="background-color:${item.color || '#FF7A00'}"></span>
-                            <span>${item.name}</span>
+                            <span class="w-3 h-3 rounded-full border border-cardBorder inline-block flex-shrink-0" style="background-color:${item.color || '#FF7A00'}"></span>
+                            <span>${escapeHtml(item.name)}</span>
                         </h3>
-                        <p class="text-xs text-gray-500 mb-4 font-bold">${item.desc || '無描述'}</p>
+                        <p class="text-xs text-gray-500 mb-4 font-bold">${escapeHtml(item.desc || '無描述')}</p>
                     </div>
-                    <button onclick="vote('${item.id}')" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
+                    <button type="button" onclick="vote('${item.id}')" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
                         <span>+ 我也吃過這苦</span>
                     </button>
                 </div>
@@ -465,14 +591,14 @@
             const chartList = document.getElementById('chart-list');
 
             chartList.innerHTML = sortedData.map((item, index) => {
-                const percentage = totalVotes > 0 ? ((item.votes / totalVotes) * 100).toFixed(1) : 0;
-                const barWidth = totalVotes > 0 ? Math.max((item.votes / maxVotes) * 100, 2) : 0;
+                const percentage = totalVotes > 0 ? ((item.votes / totalVotes) * 100).toFixed(1) : '0.0';
+                const barWidth = totalVotes > 0 ? Math.max((item.votes / maxVotes) * 100, 3) : 0;
                 return `
                     <div class="space-y-1">
                         <div class="flex justify-between items-center text-xs font-bold text-cardBorder">
                             <span class="flex items-center space-x-1.5">
                                 <span>${index === 0 && item.votes > 0 ? '👑' : `${index + 1}.`}</span>
-                                <span>${item.name}</span>
+                                <span>${escapeHtml(item.name)}</span>
                             </span>
                             <span class="font-black text-brandOrange">${item.votes} 票 (${percentage}%)</span>
                         </div>
@@ -486,6 +612,9 @@
             renderWishBoard();
         }
 
+        // ==========================================
+        // 6. 觀眾惡夢白板 / 許願牆
+        // ==========================================
         function renderWishBoard() {
             const container = document.getElementById('wishboard-container');
             if (wishBoardData.length === 0) {
@@ -496,17 +625,17 @@
             container.innerHTML = wishBoardData.map(item => `
                 <div class="bg-yellow-50 comic-border p-3.5 flex flex-col justify-between text-[#2C3E50]">
                     <div>
-                        <div class="flex justify-between items-start mb-1.5">
-                            <span class="font-black text-cardBorder text-sm">📌 ${item.name}</span>
-                            <span class="text-[10px] text-cardBorder font-black bg-yellow-300 px-2 py-0.5 rounded-lg border border-cardBorder">
-                                ${item.author || '熱心觀眾'}
+                        <div class="flex justify-between items-start mb-1.5 gap-2">
+                            <span class="font-black text-cardBorder text-sm">📌 ${escapeHtml(item.name)}</span>
+                            <span class="text-[10px] text-cardBorder font-black bg-yellow-300 px-2 py-0.5 rounded-lg border border-cardBorder flex-shrink-0">
+                                ${escapeHtml(item.author || '熱心觀眾')}
                             </span>
                         </div>
-                        <p class="text-xs text-gray-600 font-bold leading-relaxed">${item.desc}</p>
+                        <p class="text-xs text-gray-600 font-bold leading-relaxed">${escapeHtml(item.desc)}</p>
                     </div>
                     <div class="mt-3 pt-2 border-t border-dashed border-gray-300 flex justify-between items-center text-xs">
                         <span class="text-gray-500 font-bold">同感：<strong class="text-brandOrange font-black">${item.likes || 0}</strong> 人</span>
-                        <button onclick="likeWishItem('${item.id}')" class="comic-button bg-white text-cardBorder px-2.5 py-1 rounded-lg text-xs font-black flex items-center space-x-1">
+                        <button type="button" onclick="likeWishItem('${item.id}')" class="comic-button bg-white text-cardBorder px-2.5 py-1 rounded-lg text-xs font-black flex items-center space-x-1">
                             <i class="fa-solid fa-thumbs-up text-brandOrange"></i>
                             <span>+1 同感</span>
                         </button>
@@ -521,17 +650,24 @@
             const desc = document.getElementById('wish-food-desc').value.trim();
 
             if (!name) {
-                alert("請輸入遺珠菜色名稱！");
+                showToast('⚠️ 請輸入遺珠菜色名稱！', 'error');
                 return;
             }
 
-            wishBoardData.unshift({ id: 'w_' + Date.now(), name, author: author || '熱心觀眾', desc: desc || '無描述', likes: 1 });
+            wishBoardData.unshift({
+                id: 'w_' + Date.now(),
+                name,
+                author: author || '熱心觀眾',
+                desc: desc || '說不出口的童年阴影...',
+                likes: 1
+            });
             saveData();
             renderWishBoard();
 
             document.getElementById('wish-food-name').value = '';
             document.getElementById('wish-author').value = '';
             document.getElementById('wish-food-desc').value = '';
+            showToast('📌 已成功釘上惡夢白板！');
         }
 
         function likeWishItem(wishId) {
@@ -540,117 +676,321 @@
                 wish.likes = (wish.likes || 0) + 1;
                 saveData();
                 renderWishBoard();
+                showToast('👍 +1 同感成功！');
             }
         }
 
+        // ==========================================
+        // 7. 管理者後台控制與隨時修改圖片功能
+        // ==========================================
         function openAdminModal() {
             document.getElementById('admin-modal').classList.remove('hidden');
             document.getElementById('admin-auth-step').classList.remove('hidden');
             document.getElementById('admin-panel-step').classList.add('hidden');
             document.getElementById('admin-pass-input').value = '';
             document.getElementById('auth-error-msg').classList.add('hidden');
+            setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
         }
 
         function closeAdminModal() {
+            editingFoodId = null;
             document.getElementById('admin-modal').classList.add('hidden');
         }
 
         function verifyAdminPassword() {
-            const input = document.getElementById('admin-pass-input').value;
-            if (input === 'admin' || input === '8888') {
+            const pass = document.getElementById('admin-pass-input').value.trim();
+            if (pass === 'admin') {
                 document.getElementById('admin-auth-step').classList.add('hidden');
                 document.getElementById('admin-panel-step').classList.remove('hidden');
                 
-                // 帶入現有設定值至輸入框
-                document.getElementById('setting-bg-style').value = siteSettings.bgStyle;
-                document.getElementById('setting-title').value = siteSettings.title;
-                document.getElementById('setting-subtitle').value = siteSettings.subtitle;
-                document.getElementById('setting-exhibition').value = siteSettings.exhibition;
+                // 載入當前外觀設定數值
+                document.getElementById('setting-bg-style').value = siteSettings.bgStyle || 'notebook';
+                document.getElementById('setting-title').value = siteSettings.title || '';
+                document.getElementById('setting-subtitle').value = siteSettings.subtitle || '';
+                document.getElementById('setting-exhibition').value = siteSettings.exhibition || '';
 
                 switchAdminTab('manage');
+                showToast('🔓 管理者登入成功！');
             } else {
                 document.getElementById('auth-error-msg').classList.remove('hidden');
             }
         }
 
-        function switchAdminTab(tab) {
-            ['manage', 'layout', 'votes', 'wishes'].forEach(t => {
-                document.getElementById(`admin-tab-${t}`).classList.add('hidden');
-                document.getElementById(`tab-${t}-btn`).className = "flex-1 py-2 font-black text-xs md:text-sm bg-gray-100 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl opacity-70";
+        function switchAdminTab(tabName) {
+            const tabs = ['manage', 'layout', 'votes', 'wishes'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`tab-${t}-btn`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.classList.remove('bg-gray-100', 'opacity-70');
+                    btn.classList.add('bg-yellow-300');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('bg-yellow-300');
+                    btn.classList.add('bg-gray-100', 'opacity-70');
+                }
             });
-            document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-${tab}-btn`).className = "flex-1 py-2 font-black text-xs md:text-sm bg-yellow-300 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl";
 
-            if (tab === 'manage') renderAdminManageList();
-            if (tab === 'votes') renderAdminVotesList();
-            if (tab === 'wishes') renderAdminWishesList();
+            if (tabName === 'manage') renderAdminManageList();
+            if (tabName === 'votes') renderAdminVotesList();
+            if (tabName === 'wishes') renderAdminWishesList();
         }
 
-        function renderAdminManageList() {
-            document.getElementById('food-count-badge').textContent = foodsData.length;
-            document.getElementById('admin-manage-list').innerHTML = foodsData.map(item => `
-                <div class="bg-white comic-border p-3 text-xs space-y-2 text-[#2C3E50]">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-cardBorder text-sm flex items-center space-x-2">
-                            <span class="w-3 h-3 rounded-full border" style="background-color:${item.color || '#FF7A00'}"></span>
-                            <span>${item.name}</span>
-                        </span>
-                        <button onclick="deleteFoodItem('${item.id}')" class="comic-button bg-red-100 text-red-600 px-2 py-1 rounded-lg font-black">刪除</button>
-                    </div>
-                </div>
-            `).join('');
+        // --- 新增菜色圖片處理 ---
+        function handleNewImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('new-file-name').textContent = file.name;
+            compressImageFile(file, (compressedUrl) => {
+                tempUploadedBase64 = compressedUrl;
+                document.getElementById('new-img-preview').src = compressedUrl;
+                document.getElementById('new-img-preview-box').classList.remove('hidden');
+                document.getElementById('clear-new-img-btn').classList.remove('hidden');
+                showToast('🖼️ 圖片已載入預覽！');
+            });
         }
 
-        function renderAdminVotesList() {
-            document.getElementById('admin-food-list').innerHTML = foodsData.map(item => `
-                <div class="flex items-center justify-between bg-white comic-border p-2.5 text-sm text-[#2C3E50]">
-                    <span class="font-black text-cardBorder">${item.name}</span>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="adjustVotes('${item.id}', -1)" class="w-7 h-7 bg-white border-2 border-cardBorder rounded-lg font-black">-</button>
-                        <span class="w-8 text-center font-black text-brandOrange">${item.votes}</span>
-                        <button onclick="adjustVotes('${item.id}', 1)" class="w-7 h-7 bg-white border-2 border-cardBorder rounded-lg font-black">+</button>
-                    </div>
-                </div>
-            `).join('');
+        function handleNewUrlInput(urlVal) {
+            const trimmed = urlVal.trim();
+            if (trimmed && !tempUploadedBase64) {
+                document.getElementById('new-img-preview').src = trimmed;
+                document.getElementById('new-img-preview-box').classList.remove('hidden');
+            } else if (!trimmed && !tempUploadedBase64) {
+                document.getElementById('new-img-preview-box').classList.add('hidden');
+            }
         }
 
-        function renderAdminWishesList() {
-            const container = document.getElementById('admin-wish-list');
-            if (wishBoardData.length === 0) {
-                container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4 font-bold">目前沒有許願</p>`;
+        function clearNewSelectedImage() {
+            tempUploadedBase64 = '';
+            document.getElementById('new-food-file').value = '';
+            document.getElementById('new-file-name').textContent = '未選擇檔案';
+            document.getElementById('new-img-preview-box').classList.add('hidden');
+            document.getElementById('clear-new-img-btn').classList.add('hidden');
+        }
+
+        function addNewFoodItem() {
+            const nameInput = document.getElementById('new-food-name');
+            const descInput = document.getElementById('new-food-desc');
+            const colorInput = document.getElementById('new-food-color');
+            const urlInput = document.getElementById('new-food-url');
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('⚠️ 請輸入菜色名稱！', 'error');
+                nameInput.focus();
                 return;
             }
-            container.innerHTML = wishBoardData.map(item => `
-                <div class="bg-white comic-border p-3 text-xs space-y-2 text-[#2C3E50]">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-cardBorder text-sm">📌 ${item.name}</span>
-                        <button onclick="promoteWishToFood('${item.id}')" class="comic-button bg-green-200 text-green-800 px-2 py-1 rounded font-black">轉為正式菜色</button>
-                    </div>
-                    <p class="text-gray-600 font-bold">${item.desc}</p>
-                </div>
-            `).join('');
-        }
 
-        function promoteWishToFood(wishId) {
-            const wish = wishBoardData.find(w => w.id === wishId);
-            if (!wish) return;
-            foodsData.push({ id: 'food_' + Date.now(), name: wish.name, desc: wish.desc, color: '#FF7A00', img: 'https://placehold.co/400x250/FF7A00/2C3E50?text=' + encodeURIComponent(wish.name), votes: wish.likes || 1 });
-            wishBoardData = wishBoardData.filter(w => w.id !== wishId);
+            const finalImg = tempUploadedBase64 || urlInput.value.trim() || `https://placehold.co/400x250/FF7A00/FFFFFF?text=${encodeURIComponent(name)}`;
+
+            const newItem = {
+                id: 'food_' + Date.now(),
+                name: name,
+                desc: descInput.value.trim() || '觀眾心中的經典午餐魔王',
+                color: colorInput.value || '#FF7A00',
+                img: finalImg,
+                votes: 0
+            };
+
+            foodsData.push(newItem);
             saveData();
             renderAll();
-            renderAdminWishesList();
+            renderAdminManageList();
+
+            // 重置新增表單
+            nameInput.value = '';
+            descInput.value = '';
+            urlInput.value = '';
+            clearNewSelectedImage();
+
+            showToast(`🍳 已成功新增菜色「${name}」！`);
+        }
+
+        // --- 既有菜色列表與「隨時編輯修改圖片」功能 ---
+        function renderAdminManageList() {
+            document.getElementById('food-count-badge').textContent = foodsData.length;
+            const listEl = document.getElementById('admin-manage-list');
+
+            if (foodsData.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-gray-400 py-4 font-bold">目前沒有菜色，請從上方新增！</div>`;
+                return;
+            }
+
+            listEl.innerHTML = foodsData.map(item => {
+                const isEditing = editingFoodId === item.id;
+
+                if (isEditing) {
+                    // 展開即時編輯表單（可修改名稱、描述、代表色、重新上傳圖片或更換網址）
+                    return `
+                        <div class="bg-blue-50 comic-border p-3.5 space-y-2.5 text-xs animate-pop">
+                            <div class="flex items-center justify-between border-b border-dashed border-gray-300 pb-1.5">
+                                <span class="font-black text-cardBorder">✏️ 正在編輯：${escapeHtml(item.name)}</span>
+                                <button type="button" onclick="cancelEditFood()" class="text-gray-500 hover:text-cardBorder font-black">取消</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" id="edit-name-${item.id}" value="${escapeHtml(item.name)}" placeholder="菜色名稱" class="col-span-2 p-2 border-2 border-cardBorder rounded-xl bg-white font-bold">
+                                <div class="flex items-center gap-1 bg-white p-1 border-2 border-cardBorder rounded-xl">
+                                    <label class="text-[10px] text-gray-500 font-bold">色:</label>
+                                    <input type="color" id="edit-color-${item.id}" value="${item.color || '#FF7A00'}" class="w-full h-6 cursor-pointer border-0 bg-transparent">
+                                </div>
+                            </div>
+                            <input type="text" id="edit-desc-${item.id}" value="${escapeHtml(item.desc || '')}" placeholder="菜色描述" class="w-full p-2 border-2 border-cardBorder rounded-xl bg-white font-bold">
+                            
+                            <!-- 修改圖片專區 -->
+                            <div class="bg-white p-2.5 rounded-xl border-2 border-cardBorder space-y-2">
+                                <div class="flex items-center gap-3">
+                                    <img id="edit-preview-${item.id}" src="${item.img}" alt="目前圖片" class="w-16 h-16 object-cover rounded-lg border-2 border-cardBorder flex-shrink-0" onerror="this.src='https://placehold.co/100x100/f59e0b/2c3e50?text=IMG'">
+                                    <div class="flex-1 space-y-1.5">
+                                        <label class="cursor-pointer inline-flex items-center space-x-1 bg-yellow-300 hover:bg-yellow-400 text-cardBorder px-3 py-1.5 rounded-lg border-2 border-cardBorder font-black">
+                                            <i class="fa-solid fa-camera text-brandOrange"></i>
+                                            <span>重新上傳本機圖片</span>
+                                            <input type="file" accept="image/*" class="hidden" onchange="handleEditImageUpload(event, '${item.id}')">
+                                        </label>
+                                        <p class="text-[10px] text-gray-500 font-bold">支援 JPG / PNG，上傳後自動預覽</p>
+                                    </div>
+                                </div>
+                                <input type="text" id="edit-url-${item.id}" value="${item.img.startsWith('data:') ? '' : escapeHtml(item.img)}" oninput="previewEditUrl(this.value, '${item.id}')" placeholder="或輸入新的圖片網址 https://..." class="w-full p-2 border border-gray-300 focus:border-cardBorder rounded-lg bg-gray-50 font-bold">
+                            </div>
+
+                            <div class="flex gap-2 pt-1">
+                                <button type="button" onclick="saveEditFood('${item.id}')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2 rounded-xl comic-button">
+                                    <i class="fa-solid fa-check mr-1"></i>儲存修改
+                                </button>
+                                <button type="button" onclick="cancelEditFood()" class="px-4 bg-white text-cardBorder font-black py-2 rounded-xl comic-button">
+                                    取消
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 一般檢視列
+                return `
+                    <div class="bg-white border-2 border-cardBorder rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-xs">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-12 h-12 rounded-lg object-cover border-2 border-cardBorder flex-shrink-0" onerror="this.src='https://placehold.co/100x100/f59e0b/2c3e50?text=FOOD'">
+                            <div class="min-w-0">
+                                <div class="font-black text-cardBorder text-xs flex items-center gap-1.5 truncate">
+                                    <span class="w-2.5 h-2.5 rounded-full border border-cardBorder flex-shrink-0" style="background-color:${item.color || '#FF7A00'}"></span>
+                                    <span class="truncate">${escapeHtml(item.name)}</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 truncate font-bold">${escapeHtml(item.desc || '無描述')}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-1.5 flex-shrink-0">
+                            <button type="button" onclick="startEditFood('${item.id}')" class="comic-button bg-yellow-300 hover:bg-yellow-400 text-cardBorder px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>編輯 / 換圖</span>
+                            </button>
+                            <button type="button" onclick="deleteFoodItem('${item.id}')" title="刪除菜色" class="comic-button bg-red-500 hover:bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let tempEditBase64Map = {};
+
+        function startEditFood(id) {
+            editingFoodId = id;
+            delete tempEditBase64Map[id];
+            renderAdminManageList();
+        }
+
+        function cancelEditFood() {
+            if (editingFoodId) delete tempEditBase64Map[editingFoodId];
+            editingFoodId = null;
+            renderAdminManageList();
+        }
+
+        function handleEditImageUpload(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, (compressedUrl) => {
+                tempEditBase64Map[id] = compressedUrl;
+                const previewEl = document.getElementById(`edit-preview-${id}`);
+                if (previewEl) previewEl.src = compressedUrl;
+                const urlInput = document.getElementById(`edit-url-${id}`);
+                if (urlInput) urlInput.value = '';
+                showToast('📸 新圖片已預覽，請記得按「儲存修改」！');
+            });
+        }
+
+        function previewEditUrl(urlVal, id) {
+            const trimmed = urlVal.trim();
+            if (trimmed) {
+                delete tempEditBase64Map[id];
+                const previewEl = document.getElementById(`edit-preview-${id}`);
+                if (previewEl) previewEl.src = trimmed;
+            }
+        }
+
+        function saveEditFood(id) {
+            const food = foodsData.find(f => f.id === id);
+            if (!food) return;
+
+            const newName = document.getElementById(`edit-name-${id}`).value.trim();
+            const newDesc = document.getElementById(`edit-desc-${id}`).value.trim();
+            const newColor = document.getElementById(`edit-color-${id}`).value;
+            const newUrl = document.getElementById(`edit-url-${id}`).value.trim();
+
+            if (!newName) {
+                showToast('⚠️ 菜色名稱不可為空！', 'error');
+                return;
+            }
+
+            food.name = newName;
+            food.desc = newDesc || '無描述';
+            food.color = newColor;
+
+            if (tempEditBase64Map[id]) {
+                food.img = tempEditBase64Map[id];
+                delete tempEditBase64Map[id];
+            } else if (newUrl) {
+                food.img = newUrl;
+            }
+
+            editingFoodId = null;
+            saveData();
+            renderAll();
+            renderAdminManageList();
+            showToast(`✅ 「${food.name}」的內容與圖片已更新！`);
         }
 
         function deleteFoodItem(id) {
-            if (confirm("確定要刪除此菜色嗎？")) {
-                foodsData = foodsData.filter(f => f.id !== id);
-                saveData();
-                renderAll();
-                renderAdminManageList();
-            }
+            const idx = foodsData.findIndex(f => f.id === id);
+            if (idx === -1) return;
+            const removedName = foodsData[idx].name;
+            foodsData.splice(idx, 1);
+            if (editingFoodId === id) editingFoodId = null;
+            saveData();
+            renderAll();
+            renderAdminManageList();
+            showToast(`🗑️ 已刪除菜色「${removedName}」`);
         }
 
-        function adjustVotes(id, delta) {
+        // --- 分頁 3: 票數微調 ---
+        function renderAdminVotesList() {
+            const listEl = document.getElementById('admin-food-list');
+            listEl.innerHTML = foodsData.map(item => `
+                <div class="bg-gray-50 border-2 border-cardBorder rounded-xl p-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full border border-cardBorder" style="background-color:${item.color || '#FF7A00'}"></span>
+                        <span class="font-black text-cardBorder text-xs">${escapeHtml(item.name)}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" onclick="adjustVote('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border-2 border-cardBorder font-black text-cardBorder hover:bg-red-100">-</button>
+                        <span class="w-10 text-center font-black text-brandOrange text-sm">${item.votes}</span>
+                        <button type="button" onclick="adjustVote('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white border-2 border-cardBorder font-black text-cardBorder hover:bg-green-100">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adjustVote(id, delta) {
             const food = foodsData.find(f => f.id === id);
             if (food) {
                 food.votes = Math.max(0, food.votes + delta);
@@ -660,70 +1000,127 @@
             }
         }
 
-        function resetAllVotesConfirm() {
-            if (confirm("確定將所有票數歸零？")) {
-                foodsData.forEach(f => f.votes = 0);
-                saveData();
-                renderAll();
-                renderAdminVotesList();
-            }
-        }
-
-        function restoreInitialFoodsConfirm() {
-            if (confirm("確定恢復預設菜色？")) {
-                foodsData = JSON.parse(JSON.stringify(defaultFoods));
-                saveData();
-                renderAll();
-                renderAdminManageList();
-            }
-        }
-
-        function handleNewImageSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
-                document.getElementById('new-file-name').textContent = file.name;
-                const reader = new FileReader();
-                reader.onload = e => tempUploadedBase64 = e.target.result;
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function addNewFoodItem() {
-            const name = document.getElementById('new-food-name').value.trim();
-            const desc = document.getElementById('new-food-desc').value.trim();
-            const color = document.getElementById('new-food-color').value;
-            const url = document.getElementById('new-food-url').value.trim();
-
-            if (!name) {
-                alert("請輸入菜色名稱！");
+        // --- 分頁 4: 白板許願審核 ---
+        function renderAdminWishesList() {
+            const listEl = document.getElementById('admin-wish-list');
+            if (wishBoardData.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-gray-400 py-4 font-bold">目前沒有待審核的白板許願留言。</div>`;
                 return;
             }
+            listEl.innerHTML = wishBoardData.map(w => `
+                <div class="bg-yellow-50 border-2 border-cardBorder rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-black text-cardBorder text-xs truncate">📌 ${escapeHtml(w.name)} <span class="text-gray-500">(${escapeHtml(w.author)})</span></div>
+                        <p class="text-[11px] text-gray-600 truncate font-bold">${escapeHtml(w.desc)}</p>
+                    </div>
+                    <div class="flex items-center space-x-1.5 flex-shrink-0">
+                        <button type="button" onclick="promoteWishToFood('${w.id}')" class="comic-button bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black">
+                            升格為選項
+                        </button>
+                        <button type="button" onclick="deleteWishItem('${w.id}')" class="comic-button bg-red-500 text-white px-2 py-1.5 rounded-lg text-[11px] font-black">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
 
-            const img = tempUploadedBase64 || url || ('https://placehold.co/400x250/FF7A00/2C3E50?text=' + encodeURIComponent(name));
-            foodsData.push({ id: 'food_' + Date.now(), name, desc: desc || '無描述', color, img, votes: 0 });
+        function promoteWishToFood(wishId) {
+            const idx = wishBoardData.findIndex(w => w.id === wishId);
+            if (idx === -1) return;
+            const wish = wishBoardData[idx];
+
+            foodsData.push({
+                id: 'food_' + Date.now(),
+                name: wish.name,
+                desc: wish.desc,
+                color: '#EC4899',
+                img: `https://placehold.co/400x250/EC4899/FFFFFF?text=${encodeURIComponent(wish.name)}`,
+                votes: wish.likes || 1
+            });
+            wishBoardData.splice(idx, 1);
+
+            saveData();
+            renderAll();
+            renderAdminWishesList();
+            showToast(`🎉 已將「${wish.name}」升格為正式投票選項！`);
+        }
+
+        function deleteWishItem(wishId) {
+            wishBoardData = wishBoardData.filter(w => w.id !== wishId);
+            saveData();
+            renderWishBoard();
+            renderAdminWishesList();
+            showToast('🗑️ 已移除該則許願留言');
+        }
+
+        // --- 底部全域操作（二次點擊確認機制，避免使用 confirm()） ---
+        let resetVotesPending = false;
+        function resetAllVotesConfirm() {
+            if (!resetVotesPending) {
+                resetVotesPending = true;
+                showToast('⚠️ 再點一次「票數歸零」即可確認清空所有票數！', 'error');
+                setTimeout(() => { resetVotesPending = false; }, 3500);
+                return;
+            }
+            resetVotesPending = false;
+            foodsData.forEach(f => f.votes = 0);
+            saveData();
+            renderAll();
+            renderAdminVotesList();
+            showToast('🔄 所有菜色票數已歸零！');
+        }
+
+        let restoreFoodsPending = false;
+        function restoreInitialFoodsConfirm() {
+            if (!restoreFoodsPending) {
+                restoreFoodsPending = true;
+                showToast('⚠️ 再點一次「重置預設菜色」即可還原初始菜單！', 'error');
+                setTimeout(() => { restoreFoodsPending = false; }, 3500);
+                return;
+            }
+            restoreFoodsPending = false;
+            foodsData = JSON.parse(JSON.stringify(defaultFoods));
+            editingFoodId = null;
             saveData();
             renderAll();
             renderAdminManageList();
-
-            document.getElementById('new-food-name').value = '';
-            document.getElementById('new-food-desc').value = '';
-            document.getElementById('new-food-url').value = '';
-            tempUploadedBase64 = '';
-            document.getElementById('new-file-name').textContent = '未選擇檔案';
+            renderAdminVotesList();
+            showToast('🍱 已還原為預設 4 道經典惡夢菜色！');
         }
 
         function exportCSV() {
-            let csv = "data:text/csv;charset=utf-8,\uFEFF項目ID,名稱,票數\n";
-            foodsData.forEach(f => csv += `${f.id},${f.name},${f.votes}\n`);
-            const link = document.createElement("a");
-            link.setAttribute("href", encodeURI(csv));
-            link.setAttribute("download", `投票數據_${new Date().toISOString().slice(0,10)}.csv`);
+            const total = getTotalVotes();
+            let csvContent = '\uFEFF菜色名稱,描述,票數,得票率\n';
+            foodsData.forEach(item => {
+                const rate = total > 0 ? ((item.votes / total) * 100).toFixed(1) + '%' : '0%';
+                csvContent += `"${item.name.replace(/"/g, '""')}","${(item.desc || '').replace(/"/g, '""')}",${item.votes},${rate}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `童年惡夢大投票報表_${new Date().toISOString().slice(0, 10)}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 數據報表已開始下載！');
         }
 
-        window.onload = initData;
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // 啟動初始化
+        window.addEventListener('DOMContentLoaded', initData);
     </script>
 </body>
 </html>
