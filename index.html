@@ -62,6 +62,26 @@
             0% { transform: translateY(10px) scale(0.96); opacity: 0; }
             100% { transform: translateY(0) scale(1); opacity: 1; }
         }
+        .hidden { display: none !important; }
+        #admin-modal > div { max-height: 90vh; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+        .food-fallback { display:flex; align-items:center; justify-content:center; width:100%; height:100%; background:#fff0cf; color:#2c3e50; font-size:2.5rem; }
+        @media(max-width: 1023px) {
+            main > section:first-child > .sticky { position: static; }
+        }
+        @media(max-width: 639px) {
+            header { position: static; }
+            main { margin-top: 12px !important; }
+            main > section > .comic-border { padding: 14px; }
+            #admin-modal { align-items: center; padding: 10px; }
+            #admin-modal > div { margin: 0; padding: 16px; }
+            #admin-modal button, #food-cards-container button, #wishboard-container button { min-height: 44px; }
+            input, textarea, select { font-size: 16px !important; }
+            #toast-container { left: 12px; right: 12px; bottom: 12px; }
+        }
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
         .animate-pop {
             animation: popIn 0.25s ease-out forwards;
         }
@@ -94,6 +114,9 @@
             </div>
         </div>
     </header>
+    <div class="max-w-7xl mx-auto w-full px-4 mt-3 flex justify-end">
+        <button type="button" onclick="openAdminModal()" class="comic-button bg-white text-cardBorder px-3 py-2 rounded-xl text-xs font-black">🔐 管理者後台</button>
+    </div>
 
     <!-- 主要內容區 -->
     <main class="max-w-7xl mx-auto w-full px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
@@ -123,12 +146,9 @@
                     <div class="mt-5 pt-3 border-t-2 border-dashed border-gray-200 text-xs text-gray-500 flex justify-between items-center font-bold">
                         <span class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                            <span>即時連線同步中</span>
+                            <span id="sync-status" role="status">本機儲存・同瀏覽器分頁同步</span>
                         </span>
-                        <button type="button" onclick="openAdminModal()" class="comic-button bg-white text-cardBorder hover:bg-gray-100 px-3 py-1.5 rounded-xl text-xs flex items-center space-x-1">
-                            <i class="fa-solid fa-lock text-amber-600"></i>
-                            <span>管理者後台</span>
-                        </button>
+                        
                     </div>
                 </div>
             </div>
@@ -148,6 +168,11 @@
 
             <!-- 食物卡片 Grid -->
             <div id="food-cards-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            <div id="passport-return" class="bg-yellow-50 comic-border p-4 hidden" role="status">
+                <h3 class="font-black text-lg">🎒 投票完成！</h3>
+                <p class="text-sm font-bold mb-3">你可以繼續分享回憶，或回到集章護照記錄展區進度。</p>
+                <a id="passport-return-link" class="comic-button inline-block bg-brandOrange text-white font-black px-4 py-2 rounded-xl" href="https://61272022h.github.io/guided-tour/?station=1&amp;event=done">回到護照領章 →</a>
+            </div>
 
             <!-- 觀眾惡夢白板 / 許願留言專區 -->
             <div class="bg-white comic-border p-5 relative mt-4 text-[#2C3E50]">
@@ -162,10 +187,10 @@
                 <!-- 留言 / 許願輸入表單 -->
                 <div class="bg-blue-50/60 comic-border p-4 mb-5 space-y-3">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                        <input type="text" id="wish-food-name" placeholder="惡夢菜色名稱（例：螢光紅醬）" class="col-span-1 md:col-span-2 text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold">
-                        <input type="text" id="wish-author" placeholder="你的暱稱（選填）" class="col-span-1 text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold">
+                        <input type="text" id="wish-food-name" maxlength="40" aria-label="菜色名稱" placeholder="惡夢菜色名稱（例：螢光紅醬）" class="col-span-1 md:col-span-2 text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold">
+                        <input type="text" id="wish-author" maxlength="20" aria-label="暱稱" placeholder="你的暱稱（選填）" class="col-span-1 text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold">
                     </div>
-                    <textarea id="wish-food-desc" rows="2" placeholder="寫下這道菜當年帶給你的痛苦回憶..." class="w-full text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold resize-none"></textarea>
+                    <textarea id="wish-food-desc" maxlength="300" aria-label="童年回憶" rows="2" placeholder="寫下這道菜當年帶給你的痛苦回憶..." class="w-full text-xs p-2.5 border-2 border-cardBorder rounded-xl focus:outline-none bg-white font-bold resize-none"></textarea>
                     <button type="button" onclick="submitWishItem()" class="w-full bg-brandOrange hover:bg-brandDarkOrange text-white font-black py-2.5 rounded-xl comic-button text-xs flex items-center justify-center space-x-1">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>釘上惡夢白板</span>
@@ -182,7 +207,7 @@
     <!-- ==========================================
          Modal: 管理者密碼驗證 / 後台控制面板
          ========================================== -->
-    <div id="admin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div id="admin-modal" role="dialog" aria-modal="true" aria-label="展場管理者後台" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-xl w-full p-6 comic-border relative my-8 text-[#2C3E50]">
             <button type="button" onclick="closeAdminModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-red-100 text-cardBorder hover:text-red-600 text-lg font-black flex items-center justify-center border-2 border-cardBorder">×</button>
             
@@ -193,7 +218,7 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                     <h3 class="text-xl font-black text-cardBorder">展場管理者登入</h3>
-                    <p class="text-xs text-gray-500 mt-1">請輸入展場控制密碼（預設密碼：<code class="bg-gray-100 px-1.5 py-0.5 rounded text-brandOrange font-bold">admin</code>）</p>
+                    <p class="text-xs text-gray-500 mt-1">此密碼僅為本機操作鎖。請輸入展場控制密碼（預設密碼：<code class="bg-gray-100 px-1.5 py-0.5 rounded text-brandOrange font-bold">admin</code>）</p>
                 </div>
                 <div class="space-y-4">
                     <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="請輸入後台密碼" class="w-full px-4 py-3 border-2 border-cardBorder rounded-xl focus:outline-none text-center text-lg tracking-widest font-bold">
@@ -215,7 +240,7 @@
                 </div>
 
                 <!-- 頁籤切換 -->
-                <div class="flex border-b-2 border-cardBorder mb-4 space-x-1">
+                <div class="flex flex-wrap gap-1 border-b-2 border-cardBorder mb-4">
                     <button type="button" id="tab-manage-btn" onclick="switchAdminTab('manage')" class="flex-1 py-2 font-black text-xs bg-yellow-300 text-cardBorder border-t-2 border-x-2 border-cardBorder rounded-t-xl">
                         菜色與圖片管理
                     </button>
@@ -355,10 +380,11 @@
         // 1. 預設資料與狀態管理
         // ==========================================
         const defaultFoods = [
-            { id: 'peas', name: '三色豆', desc: '紅蘿蔔、青豆、玉米，永遠的三色惡夢', color: '#10B981', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80', votes: 12 },
-            { id: 'curry', name: '螢光咖哩', desc: '神秘黃色勾芡，永遠撈不到肉塊', color: '#F59E0B', img: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=400&q=80', votes: 9 },
-            { id: 'seaweed', name: '電話線 (海帶結)', desc: '軟爛海帶結，咬不斷又充滿神秘感', color: '#3B82F6', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=400&q=80', votes: 7 },
-            { id: 'bitter-gourd', name: '苦瓜炒蛋', desc: '大人說退火，小孩吃到流眼淚的苦味', color: '#8B5CF6', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80', votes: 5 }
+            { id: 'seaweed', name: '電話線（海帶）', desc: '深褐色海帶搭配青菜與紅辣椒，口感有嚼勁。', color: '#3B82F6', img: './food-images/seaweed-greens.jpg', votes: 0 },
+            { id: 'peas', name: '三色豆', desc: '紅蘿蔔、青豆與玉米粒一起登場，你還記得這三種顏色嗎？', color: '#10B981', img: './food-images/mixed-vegetables.jpg', votes: 0 },
+            { id: 'curry', name: '螢光咖哩', desc: '金黃咖哩醬裡有馬鈴薯和紅蘿蔔，拌飯時有濃濃的咖哩香。', color: '#F59E0B', img: './food-images/potato-curry.jpg', votes: 0 },
+            { id: 'broccoli', name: '花椰菜', desc: '綠花椰菜、白花椰菜搭配紅蘿蔔，花朵和菜梗都有不同口感。', color: '#8B5CF6', img: './food-images/broccoli-cauliflower.jpg', votes: 0 },
+            { id: 'leafy-greens', name: '炒青菜', desc: '切段的綠色菜梗配上菜葉與紅蘿蔔絲，是午餐常見的蔬菜配菜。', color: '#65A30D', img: './food-images/leafy-greens.jpg', votes: 0 }
         ];
 
         let foodsData = [];
@@ -375,17 +401,21 @@
         let editingFoodId = null; // 追蹤目前正在編輯的菜色 ID
 
         // 雙視窗即時同步通道 (BroadcastChannel + storage 事件)
-        const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('lunch_exhibition_sync') : null;
+        let syncChannel = null;
+        try { if ('BroadcastChannel' in window) syncChannel = new BroadcastChannel('lunch_exhibition_sync'); } catch (_) {}
         if (syncChannel) {
             syncChannel.onmessage = (event) => {
                 if (event.data && event.data.type === 'SYNC_UPDATE') {
                     loadFromStorageOnly();
+                    applySettings();
                     renderAll();
                 }
             };
         }
-        window.addEventListener('storage', () => {
+        window.addEventListener('storage', (event) => {
+            if (!['lunch_exhibition_votes','lunch_exhibition_wishes','lunch_exhibition_settings'].includes(event.key) && event.key !== null) return;
             loadFromStorageOnly();
+            applySettings();
             renderAll();
         });
 
@@ -404,7 +434,8 @@
 
             const toast = document.createElement('div');
             toast.className = `${colors[type] || colors.success} comic-border px-4 py-2.5 text-xs font-black flex items-center space-x-2 animate-pop shadow-lg pointer-events-auto`;
-            toast.innerHTML = `<span>${message}</span>`;
+            toast.textContent = message;
+            toast.setAttribute("role", "status");
             container.appendChild(toast);
 
             setTimeout(() => {
@@ -422,6 +453,20 @@
             try {
                 const saved = localStorage.getItem('lunch_exhibition_votes');
                 foodsData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultFoods));
+                if (saved && Array.isArray(foodsData)) {
+                    const legacyNames = { peas: '三色豆', curry: '螢光咖哩', seaweed: '電話線 (海帶結)', 'bitter-gourd': '苦瓜炒蛋' };
+                    const legacy = foodsData.filter(item => legacyNames[item.id] === item.name && /^https:\/\/images\.unsplash\.com\//.test(item.img || ''));
+                    if (legacy.length) {
+                        legacy.forEach(item => {
+                            const replacement = defaultFoods.find(food => food.id === item.id);
+                            if (replacement) Object.assign(item, {name: replacement.name, desc: replacement.desc, img: replacement.img});
+                        });
+                        for (const food of defaultFoods) {
+                            if (!foodsData.some(item => item.id === food.id)) foodsData.push({...food});
+                        }
+                        localStorage.setItem('lunch_exhibition_votes', JSON.stringify(foodsData));
+                    }
+                }
 
                 const savedWishes = localStorage.getItem('lunch_exhibition_wishes');
                 wishBoardData = savedWishes ? JSON.parse(savedWishes) : [
@@ -433,6 +478,9 @@
                     siteSettings = JSON.parse(savedSettings);
                 }
             } catch (e) {
+                foodsData = JSON.parse(JSON.stringify(defaultFoods));
+                wishBoardData = [];
+                document.getElementById('sync-status').textContent = '本機儲存無法讀取，請確認瀏覽器設定';
                 console.error('讀取儲存資料失敗:', e);
             }
         }
@@ -452,7 +500,8 @@
                     syncChannel.postMessage({ type: 'SYNC_UPDATE' });
                 }
             } catch (e) {
-                console.error('儲存資料失敗（可能是圖片檔案過大）:', e);
+                document.getElementById('sync-status').textContent = '尚未儲存，請確認瀏覽器空間';
+                console.error('儲存資料失敗:', e);
                 showToast('⚠️ 儲存空間不足，請改用較小圖片或網址！', 'error');
             }
         }
@@ -544,6 +593,13 @@
             }
         }
 
+        function safeImageUrl(value) {
+            const url = String(value || '').trim();
+            if (/^\.\/food-images\/[a-z0-9-]+\.jpg$/i.test(url)) return url;
+            if (/^https?:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url)) return url;
+            return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"%3E%3Crect width="400" height="250" fill="%23fff0cf"/%3E%3Ctext x="200" y="145" text-anchor="middle" font-size="70"%3E🍱%3C/text%3E%3C/svg%3E';
+        }
+
         function getTotalVotes() {
             return foodsData.reduce((sum, item) => sum + item.votes, 0);
         }
@@ -555,6 +611,8 @@
             food.votes += 1;
             saveData();
             renderAll();
+            document.querySelector(`#card-${CSS.escape(id)} button`)?.focus({preventScroll: true});
+            document.getElementById('passport-return').classList.remove('hidden');
             showToast(`😭 已投給「${food.name}」+1 票！`);
         }
 
@@ -568,7 +626,7 @@
                 <div id="card-${item.id}" class="bg-white comic-border p-4 flex flex-col justify-between text-[#2C3E50]">
                     <div>
                         <div class="relative overflow-hidden rounded-xl border-2 border-cardBorder mb-3 h-36 bg-gray-100">
-                            <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x250/f59e0b/2c3e50?text=${encodeURIComponent(item.name)}'">
+                            <img src="${escapeHtml(safeImageUrl(item.img))}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('food-fallback');this.parentElement.setAttribute('aria-label','圖片無法載入');this.parentElement.insertAdjacentText('afterbegin','🍱')">
                             <span class="absolute top-2 right-2 bg-yellow-300 text-cardBorder font-black text-xs px-2.5 py-0.5 rounded-lg border-2 border-cardBorder shadow-xs">
                                 ${item.votes} 票
                             </span>
@@ -692,6 +750,10 @@
             setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
         }
 
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !document.getElementById('admin-modal').classList.contains('hidden')) closeAdminModal();
+        });
+
         function closeAdminModal() {
             editingFoodId = null;
             document.getElementById('admin-modal').classList.add('hidden');
@@ -782,7 +844,7 @@
                 return;
             }
 
-            const finalImg = tempUploadedBase64 || urlInput.value.trim() || `https://placehold.co/400x250/FF7A00/FFFFFF?text=${encodeURIComponent(name)}`;
+            const finalImg = tempUploadedBase64 || urlInput.value.trim() || safeImageUrl('');
 
             const newItem = {
                 id: 'food_' + Date.now(),
@@ -840,7 +902,7 @@
                             <!-- 修改圖片專區 -->
                             <div class="bg-white p-2.5 rounded-xl border-2 border-cardBorder space-y-2">
                                 <div class="flex items-center gap-3">
-                                    <img id="edit-preview-${item.id}" src="${item.img}" alt="目前圖片" class="w-16 h-16 object-cover rounded-lg border-2 border-cardBorder flex-shrink-0" onerror="this.src='https://placehold.co/100x100/f59e0b/2c3e50?text=IMG'">
+                                    <img id="edit-preview-${item.id}" src="${escapeHtml(safeImageUrl(item.img))}" alt="目前圖片" class="w-16 h-16 object-cover rounded-lg border-2 border-cardBorder flex-shrink-0" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('food-fallback');this.parentElement.setAttribute('aria-label','圖片無法載入');this.parentElement.insertAdjacentText('afterbegin','🍱')">
                                     <div class="flex-1 space-y-1.5">
                                         <label class="cursor-pointer inline-flex items-center space-x-1 bg-yellow-300 hover:bg-yellow-400 text-cardBorder px-3 py-1.5 rounded-lg border-2 border-cardBorder font-black">
                                             <i class="fa-solid fa-camera text-brandOrange"></i>
@@ -869,7 +931,7 @@
                 return `
                     <div class="bg-white border-2 border-cardBorder rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-xs">
                         <div class="flex items-center space-x-2.5 min-w-0">
-                            <img src="${item.img}" alt="${escapeHtml(item.name)}" class="w-12 h-12 rounded-lg object-cover border-2 border-cardBorder flex-shrink-0" onerror="this.src='https://placehold.co/100x100/f59e0b/2c3e50?text=FOOD'">
+                            <img src="${escapeHtml(safeImageUrl(item.img))}" alt="${escapeHtml(item.name)}" class="w-12 h-12 rounded-lg object-cover border-2 border-cardBorder flex-shrink-0" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('food-fallback');this.parentElement.setAttribute('aria-label','圖片無法載入');this.parentElement.insertAdjacentText('afterbegin','🍱')">
                             <div class="min-w-0">
                                 <div class="font-black text-cardBorder text-xs flex items-center gap-1.5 truncate">
                                     <span class="w-2.5 h-2.5 rounded-full border border-cardBorder flex-shrink-0" style="background-color:${item.color || '#FF7A00'}"></span>
