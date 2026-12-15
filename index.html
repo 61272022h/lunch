@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // 在展場嵌入視窗或以 ?embed=1 開啟時，採用可捲動的展場版面。
+        let isExhibitEmbed = new URLSearchParams(location.search).get('embed') === '1';
+        try { isExhibitEmbed = isExhibitEmbed || window.self !== window.top; }
+        catch (_) { isExhibitEmbed = true; }
+        if (isExhibitEmbed) document.documentElement.classList.add('exhibit-embed');
+    </script>
     <title>午餐時光機：童年惡夢大投票</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -54,6 +61,16 @@
         #vote-layout h2, #vote-layout h3, #vote-layout p { overflow-wrap: anywhere; }
         #vote-header > div { min-width: 0; flex-wrap: wrap; gap: 0.75rem; }
         #vote-header > div > * { min-width: 0; max-width: 100%; }
+        .exhibit-embed #vote-header,
+        .exhibit-embed #vote-layout > section:first-child > .sticky {
+            position: static !important;
+        }
+        .exhibit-embed #vote-header { padding: 12px 16px; }
+        .exhibit-embed #vote-layout #chart-content { max-height: none; }
+        .exhibit-embed #admin-modal > div { max-height: 90vh; }
+        @media (min-width: 1024px) {
+            .exhibit-embed #vote-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+        }
         #site-exhibition-display { max-width: 100%; white-space: normal; }
         @media (min-width: 640px) {
             #food-cards-container, #wishboard-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
