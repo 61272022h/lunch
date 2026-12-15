@@ -133,6 +133,8 @@
             animation: popIn 0.25s ease-out forwards;
         }
     </style>
+<script src="./cloud-config.js"></script>
+<script src="./cloud-client.js"></script>
 </head>
 <body class="min-h-screen pb-12 flex flex-col select-none" id="body-bg">
 
@@ -547,6 +549,31 @@
             loadFromStorageOnly();
             applySettings();
             renderAll();
+            if (window.ExhibitCloud?.configured) {
+                // 雲端展間固定提供五道預設菜色，避免舊本機菜單缺項。
+                foodsData = defaultFoods.map(f => ({...f}));
+                refreshCloudBoard();
+                setInterval(refreshCloudBoard, 20000);
+                window.addEventListener('exhibit-cloud-status', event => {
+                    document.getElementById('sync-status').textContent = event.detail;
+                    if (event.detail === '雲端已同步') refreshCloudBoard();
+                });
+            }
+        }
+
+        let cloudBoardLoading = false;
+        async function refreshCloudBoard() {
+            if (!window.ExhibitCloud?.configured || cloudBoardLoading) return;
+            cloudBoardLoading = true;
+            try {
+                const board = await ExhibitCloud.board();
+                foodsData = foodsData.map(f => ({...f, votes: Number(board.votes[f.id]) || 0}));
+                wishBoardData = board.wishes;
+                document.getElementById('sync-status').textContent = '雲端共享・定期更新';
+                renderAll();
+            } catch (_) {
+                document.getElementById('sync-status').textContent = '雲端暫時無法讀取，稍後重試';
+            } finally { cloudBoardLoading = false; }
         }
 
         function saveData(broadcast = true) {
@@ -665,7 +692,14 @@
         function vote(id) {
             const food = foodsData.find(f => f.id === id);
             if (!food) return;
-
+            if (window.ExhibitCloud?.configured) {
+                if (ExhibitCloud.append('vote',null,{foodId:id})) {
+                    showToast('已送出投票，正在同步');
+                    refreshCloudBoard();
+                    document.getElementById('passport-return').classList.remove('hidden');
+                }
+                return;
+            }
             food.votes += 1;
             saveData();
             renderAll();
@@ -769,6 +803,15 @@
                 showToast('⚠️ 請輸入遺珠菜色名稱！', 'error');
                 return;
             }
+            if (window.ExhibitCloud?.configured) {
+                if (!ExhibitCloud.append('wish',null,{name,author,desc})) return;
+                document.getElementById('wish-food-name').value = '';
+                document.getElementById('wish-author').value = '';
+                document.getElementById('wish-food-desc').value = '';
+                showToast('留言已暫存，正在同步');
+                refreshCloudBoard();
+                return;
+            }
 
             wishBoardData.unshift({
                 id: 'w_' + Date.now(),
@@ -787,6 +830,10 @@
         }
 
         function likeWishItem(wishId) {
+            if (window.ExhibitCloud?.configured) {
+                if (ExhibitCloud.append('like',null,{wishId})) refreshCloudBoard();
+                return;
+            }
             const wish = wishBoardData.find(w => w.id === wishId);
             if (wish) {
                 wish.likes = (wish.likes || 0) + 1;
