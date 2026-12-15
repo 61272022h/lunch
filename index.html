@@ -1311,10 +1311,45 @@
                 const back = new URL(document.getElementById('passport-return-link').href);
                 back.searchParams.set('passportRun', run);
                 document.getElementById('passport-return-link').href = back.href;
-                document.getElementById('passport-return').classList.remove('hidden');
             }
             initData();
         });
     </script>
+
+<!-- 午餐偵探統一返回護照 -->
+<style>
+#lunch-passport-return {position:fixed;left:12px;bottom:12px;z-index:2147483000;display:inline-flex;align-items:center;padding:10px 15px;border:2px solid #27466b;border-radius:14px;background:#fff4d7;color:#203b60;font:800 15px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 0 #27466b}
+#lunch-passport-return:focus-visible {outline:3px solid #efab25;outline-offset:3px}
+@media(max-width:480px){#lunch-passport-return{font-size:13px;padding:8px 10px;left:8px;bottom:8px}}
+</style>
+<a id="lunch-passport-return" href="https://61272022h.github.io/guided-tour/">← 回到護照領章</a>
+<script>
+(() => {
+  const station = '1';
+  const params = new URLSearchParams(location.search);
+  const run = params.get('passportRun');
+  const snapshot = new URLSearchParams(location.hash.slice(1)).get('passport');
+  const hasRun = !!run && /^[a-f0-9]{32}$/.test(run);
+  const target = new URL('https://61272022h.github.io/guided-tour/');
+  if (hasRun) {
+    target.searchParams.set('station', station);
+    target.searchParams.set('event', 'done');
+    target.searchParams.set('passportRun', run);
+    if (snapshot && snapshot.length <= 8000) target.hash = new URLSearchParams({passport:snapshot}).toString();
+  }
+  const link = document.getElementById('lunch-passport-return');
+  link.href = target.href;
+  if (!hasRun) link.textContent = '開啟午餐偵探護照';
+  // 攔截舊版結算按鈕，統一使用同分頁的返回網址。
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a');
+    if (!anchor || !['lunch-passport-return','passport-return-link','return-passport-link','passport-link'].includes(anchor.id)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    location.assign(target.href);
+  }, true);
+})();
+</script>
+
 </body>
 </html>
