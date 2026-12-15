@@ -37,6 +37,36 @@
             font-family: 'Noto Sans TC', sans-serif;
             color: #2C3E50;
         }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { width: 100%; margin: 0; }
+        /* Keep the two panels and their contents inside the viewport. */
+        #vote-layout {
+            width: 100%; max-width: 80rem; margin-inline: auto;
+            display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem;
+            padding-inline: 1rem;
+        }
+        #vote-layout > section, #food-cards-container > *, #wishboard-container > * {
+            min-width: 0; grid-column: auto;
+        }
+        #food-cards-container, #wishboard-container {
+            display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
+        }
+        #vote-layout h2, #vote-layout h3, #vote-layout p { overflow-wrap: anywhere; }
+        #vote-header > div { min-width: 0; flex-wrap: wrap; gap: 0.75rem; }
+        #vote-header > div > * { min-width: 0; max-width: 100%; }
+        #site-exhibition-display { max-width: 100%; white-space: normal; }
+        @media (min-width: 640px) {
+            #food-cards-container, #wishboard-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            #vote-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+        }
+        @media (max-width: 1023px) {
+            #vote-layout #chart-content { max-height: none; }
+        }
+        @media (max-width: 767px) {
+            #vote-header { position: static; }
+        }
         .comic-border {
             border: 3px solid #2C3E50;
             box-shadow: 4px 4px 0px #2C3E50;
@@ -93,7 +123,7 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col space-y-2 pointer-events-none"></div>
 
     <!-- 頂部標題列 (Banner) -->
-    <header class="bg-brandOrange border-b-4 border-cardBorder px-4 py-4 sticky top-0 z-40 shadow-md">
+    <header id="vote-header" class="bg-brandOrange border-b-4 border-cardBorder px-4 py-4 sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
             <div class="flex items-center space-x-3">
                 <span class="text-3xl">🍱</span>
@@ -119,7 +149,7 @@
     </div>
 
     <!-- 主要內容區 -->
-    <main class="max-w-7xl mx-auto w-full px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+    <main id="vote-layout" class="max-w-7xl mx-auto w-full px-4 mt-6 grid grid-cols-1 gap-6 flex-grow">
 
         <!-- 左側：動態長條圖總表 -->
         <section class="lg:col-span-5 flex flex-col space-y-5">
