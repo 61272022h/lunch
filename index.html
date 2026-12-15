@@ -496,6 +496,17 @@
                         }
                         localStorage.setItem('lunch_exhibition_votes', JSON.stringify(foodsData));
                     }
+                    // 舊版只有三道菜。一次補齊缺少的預設菜色，保留既有票數與自訂內容。
+                    const migrationKey = 'lunch_exhibition_five_foods_v1';
+                    if (!localStorage.getItem(migrationKey) && Array.isArray(foodsData)) {
+                        const recognized = foodsData.some(item => ['seaweed', 'peas', 'curry'].includes(item.id));
+                        if (recognized) {
+                            const missing = defaultFoods.filter(food => !foodsData.some(item => item.id === food.id || item.name === food.name));
+                            foodsData.push(...missing.map(food => ({ ...food })));
+                            localStorage.setItem('lunch_exhibition_votes', JSON.stringify(foodsData));
+                        }
+                        localStorage.setItem(migrationKey, '1');
+                    }
                 }
 
                 const savedWishes = localStorage.getItem('lunch_exhibition_wishes');
@@ -1178,7 +1189,7 @@
             renderAll();
             renderAdminManageList();
             renderAdminVotesList();
-            showToast('🍱 已還原為預設 4 道經典惡夢菜色！');
+            showToast(`🍱 已還原為預設 ${defaultFoods.length} 道菜色！`);
         }
 
         function exportCSV() {
